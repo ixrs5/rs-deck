@@ -63,9 +63,9 @@ For a four-leg tactile switch, use one leg from each of its two internally conne
 Install or prepare these before starting:
 
 - Windows 10 or Windows 11 PC.
-- ESP32 Dev Module with the RS-Deck firmware binary (`.bin`).
-- Arduino IDE 2.x — required only if you need to prepare or verify the ESP32 board environment.
-- Espressif Flash Download Tool, or another compatible ESP32 flashing utility.
+- ESP32 Dev Module with the latest RS-Deck Arduino source in this repository.
+- Arduino IDE 2.x — required to compile and upload the latest firmware source.
+- Espressif Flash Download Tool — optional, for flashing a compatible prebuilt image when its complete flash layout is available.
 - Python 3.11 or newer.
 - Bluetooth support on the PC (built-in or a compatible adapter).
 - The RS-Deck Windows application files.
@@ -75,7 +75,7 @@ Install or prepare these before starting:
 Downloads:
 - [Arduino IDE](https://www.arduino.cc/en/software)
 - [Python](https://www.python.org/downloads/windows/)
-- [Espressif Flash Download Tool](https://www.espressif.com/en/support/download/other-tools)
+- [Espressif Flash Download Tool](https://www.espressif.com/en/support/download/other-tools) (optional)
 
 The PC application may install its Python packages on first launch. Internet access is needed for that initial setup.
 
