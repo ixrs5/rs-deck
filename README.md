@@ -123,14 +123,15 @@ Windows normally keeps the same outgoing COM port for a paired device. If you re
 
 1. Install Python 3.11 or newer. During installation, enable **Add Python to PATH**.
 2. Extract the RS-Deck application folder to a location you will keep, such as Documents.
-3. Open the application folder.
-4. Double-click `run_rs_deck.bat`.
-5. Allow the first launch to finish installing the required packages.
-6. In RS-Deck, select the outgoing Bluetooth COM port found in the previous section.
-7. Connect. Wait until the application reports an active connection.
-8. The application should remember the selected port and attempt to reconnect when RS-Deck becomes available again.
+3. Open the `PC_Application` folder.
+4. For a normal launch with visible setup messages, double-click `run_rs_deck.bat`.
+5. To launch without a persistent Command Prompt window, double-click `Open_RS-Deck_Hidden.vbs`.
+6. Allow the first launch to finish installing the required packages. The hidden launcher does not show console output; if setup fails, run `run_rs_deck.bat` to see the error.
+7. In RS-Deck, select the outgoing Bluetooth COM port found in the previous section.
+8. Connect. Wait until the application reports an active connection.
+9. The application should remember the selected port and attempt to reconnect when RS-Deck becomes available again.
 
-Keep the application folder in the same location after setup. If the COM port changes, select the new outgoing port in the application.
+Keep the application folder in the same location after setup. Both launchers must remain beside `run_rs_deck.bat`. If the COM port changes, select the new outgoing port in the application.
 
 ---
 
