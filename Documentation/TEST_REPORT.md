@@ -31,3 +31,27 @@ and pyserial are not installed here; the launcher installs them on Windows. Thes
 checks require the target hardware and Windows environment. Use the installation
 checklist and keep the first tests harmless (for example, open Notepad or a text
 file before assigning editing shortcuts).
+
+
+## Latest repository update — 2026-12-03
+
+- Added the saved latest ESP32 sketch with OLED logo transfer and the 260 ms
+  home/logo slide transitions; the logo remains visible for one second.
+- Added OLED idle contrast reduction after 30 seconds without a physical
+  button press. A button press restores full contrast. No sleep mode is used,
+  so the Bluetooth SPP loop and input scanning remain active.
+- Added the PC-side 128×64 monochrome logo conversion and per-action upload UI.
+- Added the dual-USB OpenSCAD enclosure source and printing notes.
+- Python source validation: 8 unit tests passed, including configuration
+  persistence for logos, transfer-frame size limits and hotkey parsing.
+- Python modules passed `py_compile`.
+- OpenSCAD F6 exports completed for shell, panel and cover. Each exported
+  mesh was reported as a simple 3D object by CGAL.
+
+Not physically verified:
+- Arduino firmware compilation for the user's installed ESP32 core/libraries.
+- Bluetooth pairing, SPP connection, reconnection or Windows UI behavior.
+- OLED transfer/animation on the physical display.
+- Battery-life improvement under real use.
+- Physical fit of the USB cutouts, boards, battery, OLED PCB and slide switch.
+  The two Micro-USB-sized openings remain provisional assumptions.
