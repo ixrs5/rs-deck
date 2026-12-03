@@ -543,7 +543,7 @@ class MainWindow(QMainWindow):
         try:
             bitmap = image_to_oled_bitmap(path)
         except Exception as exc:
-            QMessageBox.warning(self, "Could not convert image", f"The image could not be converted for the OLED:\\n{exc}")
+            QMessageBox.warning(self, "Could not convert image", f"The image could not be converted for the OLED:\n{exc}")
             return
         action = self._current_profile()["actions"][index]
         action["logo_bitmap"] = base64.b64encode(bitmap).decode("ascii")
