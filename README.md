@@ -206,6 +206,21 @@ If the OLED does not turn on, check its wiring and power first. If Windows can p
 
 ---
 
+## Latest project files
+
+- **Latest ESP32 source:** [`ESP32_Firmware/RS_Deck/RS_Deck.ino`](ESP32_Firmware/RS_Deck/RS_Deck.ino)
+- **OLED logo conversion/transfer:** `PC_Application/rsdeck/logo.py` and the per-action **Upload OLED logo** controls in the Windows app.
+- **Dual-USB enclosure source:** [`Hardware/3D_Enclosure/RS_Deck_Enclosure.scad`](Hardware/3D_Enclosure/RS_Deck_Enclosure.scad)
+- **Enclosure print notes:** [`Hardware/3D_Enclosure/README_PRINTING.md`](Hardware/3D_Enclosure/README_PRINTING.md)
+
+The enclosure is a first-fit design. Its two USB openings are provisional
+Micro-USB-sized clearances and must be checked against the real charging module,
+ESP32 port and cable plugs before printing the complete case.
+
+The existing `ESP32_Firmware/RS_Deck.bin` is an older build. Use the latest
+Arduino source sketch for the logo-transfer and OLED idle-dimming features;
+the old binary has not been rebuilt here.
+
 ## Project notes
 
 - Device name: **RS-Deck**
