@@ -14,7 +14,7 @@
 - PC app gates its Connected state on a received `PONG|1|...` heartbeat.
 - PC app stores profiles and actions under `%APPDATA%\RS-Deck\config.json`.
 - Python files passed `compileall` syntax checks.
-- Five automated unit tests passed for default profiles, 16-action normalization, and hotkey token parsing.
+- Five automated unit tests passed in the initial baseline; the latest logo-enabled update is covered by the eight-test run recorded below.
 
 ## Not physically verified here
 
