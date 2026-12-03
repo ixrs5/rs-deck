@@ -83,19 +83,29 @@ The PC application may install its Python packages on first launch. Internet acc
 
 ## 3. Prepare the ESP32
 
-1. Check that the board is the existing **ESP32 Dev Module** and that the chip supports Bluetooth Classic.
-2. Download and open the Espressif Flash Download Tool.
-3. Connect the ESP32 to the PC with a USB data cable.
-4. Select the correct ESP32 target and the COM port belonging to the USB-connected board.
-5. Add the supplied RS-Deck firmware binary.
-6. Enter the flash address specified for that binary and its build. Do not guess an address or use an address from an unrelated firmware package.
-7. Select the correct flash settings for the board, then start the flash operation.
-8. Wait for the tool to report that flashing has completed successfully.
-9. Disconnect USB when finished. Normal use is wireless.
+Use the latest source sketch:
+`ESP32_Firmware/RS_Deck/RS_Deck.ino`.
 
-**A note about flash images:** A standalone application binary and a complete flash image are not the same thing. A standalone application binary requires the matching bootloader and partition table to already be present on the ESP32. If the board is blank or has been fully erased, use the complete image and its matching flash layout instead. Do not erase the flash unless you have all required image files and their correct addresses.
+1. Install Arduino IDE 2.x.
+2. Install the Espressif ESP32 board package and the `Adafruit GFX Library`
+   plus `Adafruit SSD1306` from Library Manager.
+3. Open the exact sketch path above. Keep only this one RS-Deck `.ino` file
+   in its sketch folder; opening duplicate copies together causes redefinition
+   errors.
+4. Select **Tools → Board → esp32 → ESP32 Dev Module**.
+5. Select the USB COM port and click Upload.
+6. Disconnect USB when finished. Normal operation is wireless.
 
----
+The source preserves the original GPIO wiring and includes the RS boot fade,
+12-hour bold clock, lowercase date, connection/profile/Shift status, per-action
+OLED logo slide animation and a low-contrast OLED idle mode. The screen dims
+after 30 seconds without a button press and brightens on the next press.
+Bluetooth SPP and button scanning remain active; the firmware does not use
+deep sleep or modem sleep.
+
+**Note:** The repository's existing `ESP32_Firmware/RS_Deck.bin` is an older
+prebuilt binary and has not been rebuilt from this latest source. Use the
+Arduino sketch for the newest features.
 
 ## 4. Pair RS-Deck with Windows
 
