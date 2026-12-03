@@ -33,6 +33,8 @@ static constexpr uint32_t PROTOCOL_VERSION = 1;
 static constexpr uint32_t DEBOUNCE_MS = 28;
 static constexpr uint32_t SHIFT_MULTI_CLICK_MS = 430;
 static constexpr uint32_t OLED_REFRESH_MS = 180;
+static constexpr uint32_t OLED_DIM_AFTER_MS = 30000; // Dim the OLED after 30 seconds without a button press.
+static constexpr uint8_t OLED_DIM_CONTRAST = 36;
 static constexpr uint32_t HELLO_INTERVAL_MS = 1800;
 
 // Fixed physical wiring supplied in the project specification.
@@ -61,6 +63,8 @@ String rxLine;
 uint32_t bootStartedAt = 0;
 uint32_t lastBootFrameAt = 0;
 uint32_t lastOledRefreshAt = 0;
+uint32_t lastInputAt = 0;
+bool oledDimmed = false;
 uint32_t lastHelloAt = 0;
 uint32_t lastStatusAt = 0;
 uint32_t shiftClickCount = 0;
@@ -103,6 +107,22 @@ void setOledContrast(uint8_t value) {
   display.ssd1306_command(value);
 }
 
+void noteUserInput() {
+  lastInputAt = millis();
+  if (oledDimmed) {
+    setOledContrast(255);
+    oledDimmed = false;
+  }
+}
+
+void updateOledPowerSaver() {
+  if (!oledReady || bootIntroActive || logoDisplayActive) return;
+  if (!oledDimmed && millis() - lastInputAt >= OLED_DIM_AFTER_MS) {
+    setOledContrast(OLED_DIM_CONTRAST);
+    oledDimmed = true;
+  }
+}
+
 void drawBootLogo() {
   if (!oledReady) return;
   display.clearDisplay();
@@ -124,6 +144,8 @@ void beginBootIntro() {
     return;
   }
   bootStartedAt = millis();
+  lastInputAt = bootStartedAt;
+  oledDimmed = false;
   lastBootFrameAt = 0;
   bootIntroActive = true;
   drawBootLogo();
@@ -324,6 +346,7 @@ void finishLogoTransfer() {
     return;
   }
   cancelLogoTransfer();
+  noteUserInput();
   logoDisplayActive = true;
   logoAnimationStarted = false;
   logoAnimationStage = 0;
@@ -518,6 +541,7 @@ void scanButtons() {
     bool pressed, released;
     updateDebouncedButton(buttons[i], BUTTON_PINS[i], pressed, released);
     if (pressed) {
+      noteUserInput();
       // If a single Shift click is waiting and a function button is pressed,
       // commit the layer change now rather than making the user wait for the timer.
       if (shiftClickPending && shiftClickCount == 1) {
@@ -531,6 +555,7 @@ void scanButtons() {
 
   bool shiftPressed, shiftReleased;
   updateDebouncedButton(shiftButton, SHIFT_PIN, shiftPressed, shiftReleased);
+  if (shiftPressed) noteUserInput();
   if (shiftReleased) {
     if (!shiftClickPending || millis() - lastShiftReleaseAt > SHIFT_MULTI_CLICK_MS) {
       shiftClickCount = 0;
@@ -585,6 +610,7 @@ void loop() {
   serviceBluetoothInput();
   sendHelloWhenConnected();
   updateBootIntro();
+  updateOledPowerSaver();
 
   const uint32_t now = millis();
   if (logoDisplayActive && !bootIntroActive) {
