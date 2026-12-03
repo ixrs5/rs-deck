@@ -65,25 +65,28 @@ Before connecting the ESP32:
 
 ## 3. Install ESP32 firmware
 
-1. Install Arduino IDE 2.x from the official Arduino website.
-2. In Arduino IDE, install the Espressif `esp32` board package using Boards
-   Manager. Use a current stable 3.x release where `BluetoothSerial` is enabled.
-3. Open Library Manager and install:
-   - `Adafruit GFX Library`
-   - `Adafruit SSD1306`
-   - Dependencies requested by Library Manager, including Adafruit BusIO.
-4. Open `ESP32_Firmware/RS_Deck.ino`.
-5. Select **Tools → Board → esp32 → ESP32 Dev Module**.
-6. Select the correct USB COM port under **Tools → Port**.
-7. Click Upload. The compile-time checks intentionally stop the build if
-   Bluetooth Classic SPP is not available for the selected chip/build.
-8. Open Serial Monitor at 115200 baud for diagnostic messages if needed.
+The current repository release contains the prebuilt firmware image
+`ESP32_Firmware/RS_Deck.bin`. It does **not** currently contain the Arduino
+`.ino` source sketch, so you cannot compile or modify the firmware from this
+repository snapshot.
 
-At power-up, the OLED should display centered `RS`, fading in, holding briefly,
-and fading out in about 1.65 seconds. The ESP32 firmware then shows the home
-screen. The startup effect runs once from `setup()`; reconnecting Bluetooth does
-not replay it. The loop continues scanning buttons and servicing Bluetooth while
-the display effect runs.
+1. Connect the ESP32 to the PC with a USB data cable.
+2. Open Espressif Flash Download Tool (or another compatible ESP32 flashing
+   utility).
+3. Select the correct ESP32 target and the USB-connected COM port.
+4. Load `ESP32_Firmware/RS_Deck.bin` and use the flash address and settings
+   specified for this exact image/build. Do not guess the address.
+5. Start flashing and wait for the tool to report success.
+6. Power-cycle the board and check the OLED.
+
+**Important:** A standalone application binary requires the matching
+bootloader and partition table to already be present. If the board has been
+fully erased or is blank, do not flash this file by guessing an address; obtain
+the complete image and its matching flash layout first.
+
+To compile firmware or add firmware features (including custom OLED logo
+transfer and logo animations), the matching `.ino` source and its library/build
+configuration must first be added to the repository.
 
 ## 4. Pair RS-Deck with Windows
 
@@ -112,9 +115,14 @@ Requirements: Windows 10/11 and Python 3.11 or newer.
 1. Install Python from the official Python website. During setup, enable
    **Add Python to PATH**.
 2. Open the `PC_Application` folder.
-3. Double-click `run_rs_deck.bat`. It installs packages listed in
-   `requirements.txt` and starts the desktop app.
-4. In the Bluetooth Serial Link selector, choose the outgoing COM port noted
+3. Double-click `run_rs_deck.bat` to start with visible setup messages, or
+   double-click `Open_RS-Deck_Hidden.vbs` to launch without a persistent
+   Command Prompt window. Both files must remain in the `PC_Application`
+   folder beside `run_rs_deck.bat`.
+4. The launcher installs packages listed in `requirements.txt` if needed and
+   starts the desktop app. If the hidden launcher does not start correctly,
+   run the batch launcher to view diagnostic messages.
+5. In the Bluetooth Serial Link selector, choose the outgoing COM port noted
    above. You can also leave Auto-detect selected if Windows labels the port as
    Bluetooth.
 5. Wait for the status at the top to change to `Connected`. This only happens
