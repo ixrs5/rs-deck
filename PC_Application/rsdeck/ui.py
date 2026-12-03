@@ -1,6 +1,7 @@
 """RS-Deck Windows desktop interface."""
 from __future__ import annotations
 
+import base64
 import ctypes
 import os
 import re
@@ -20,6 +21,7 @@ from PySide6.QtWidgets import (
 
 from .config import save_config
 from .runner import execute_action
+from .logo import image_to_oled_bitmap, logo_transfer_frames
 from .transport import SerialWorker
 
 
@@ -90,7 +92,7 @@ class MainWindow(QMainWindow):
         self.qt_app = app
         self.allow_close = False
         self._loading_profile = False
-        self._actions_editors: list[tuple[QComboBox, QLineEdit, QPushButton]] = []
+        self._actions_editors: list[tuple] = []
 
         self.setWindowTitle("RS-Deck")
         self.setMinimumSize(720, 520)
@@ -258,7 +260,24 @@ class MainWindow(QMainWindow):
             value.setPlaceholderText("Choose an action type")
             value.editingFinished.connect(lambda ix=index: self.save_action_value(ix))
             card_layout.addWidget(value)
-            self._actions_editors.append((action_type, value, browse))
+
+            logo_row = QHBoxLayout()
+            logo_button = QPushButton("Upload OLED logo")
+            logo_button.setMaximumWidth(142)
+            logo_button.clicked.connect(lambda _checked=False, ix=index: self.upload_action_logo(ix))
+            logo_row.addWidget(logo_button)
+            logo_status = QLabel("No OLED logo")
+            logo_status.setObjectName("muted")
+            logo_status.setMinimumWidth(0)
+            logo_status.setToolTip("Optional image shown briefly on the 128×64 black-and-white OLED when this app or URL opens.")
+            logo_row.addWidget(logo_status, 1)
+            clear_logo = QPushButton("Clear")
+            clear_logo.setMaximumWidth(64)
+            clear_logo.clicked.connect(lambda _checked=False, ix=index: self.clear_action_logo(ix))
+            logo_row.addWidget(clear_logo)
+            card_layout.addLayout(logo_row)
+
+            self._actions_editors.append((action_type, value, browse, logo_button, logo_status, clear_logo))
             grid.addWidget(card, index // 2, index % 2)
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(1, 1)
@@ -378,13 +397,20 @@ class MainWindow(QMainWindow):
         if index >= 0:
             self.profile_combo.setCurrentIndex(index)
         self.exe_edit.setText(profile.get("exe", ""))
-        for i, (combo, value_edit, browse) in enumerate(self._actions_editors):
+        for i, (combo, value_edit, browse, logo_button, logo_status, clear_logo) in enumerate(self._actions_editors):
             action = profile["actions"][i]
             action_index = combo.findData(action["type"])
             combo.setCurrentIndex(max(action_index, 0))
             value_edit.setText(action.get("value", ""))
             value_edit.setPlaceholderText(self._placeholder(action["type"]))
             browse.setVisible(action["type"] == "open")
+            show_logo_controls = action["type"] in {"open", "url"}
+            logo_button.setVisible(show_logo_controls)
+            logo_status.setVisible(show_logo_controls)
+            logo_name = action.get("logo_name", "")
+            logo_status.setText(logo_name if logo_name else "No OLED logo")
+            logo_status.setToolTip(logo_name if logo_name else "No image assigned")
+            clear_logo.setVisible(show_logo_controls and bool(action.get("logo_bitmap", "")))
         self._loading_profile = False
         self.delete_profile_button.setEnabled(profile["id"] != "default")
         self.config["selected_profile"] = profile["id"]
@@ -475,10 +501,14 @@ class MainWindow(QMainWindow):
     def on_action_type_changed(self, index: int) -> None:
         if self._loading_profile:
             return
-        combo, value_edit, browse = self._actions_editors[index]
+        combo, value_edit, browse, logo_button, _logo_status, clear_logo = self._actions_editors[index]
         action_type = combo.currentData()
         value_edit.setPlaceholderText(self._placeholder(action_type))
         browse.setVisible(action_type == "open")
+        show_logo_controls = action_type in {"open", "url"}
+        logo_button.setVisible(show_logo_controls)
+        _logo_status.setVisible(show_logo_controls)
+        clear_logo.setVisible(show_logo_controls and bool(self._current_profile()["actions"][index].get("logo_bitmap", "")))
         if action_type == "none":
             value_edit.clear()
         self.save_action_value(index)
@@ -486,19 +516,54 @@ class MainWindow(QMainWindow):
     def save_action_value(self, index: int) -> None:
         if self._loading_profile:
             return
-        combo, value_edit, _browse = self._actions_editors[index]
+        combo, value_edit, _browse, _logo_button, _logo_status, _clear_logo = self._actions_editors[index]
+        previous = self._current_profile()["actions"][index]
         self._current_profile()["actions"][index] = {
             "type": str(combo.currentData() or "none"),
             "value": value_edit.text(),
+            "logo_bitmap": previous.get("logo_bitmap", ""),
+            "logo_name": previous.get("logo_name", ""),
         }
         save_config(self.config)
 
     def browse_for_action(self, index: int) -> None:
-        _combo, value_edit, _browse = self._actions_editors[index]
+        _combo, value_edit, _browse, _logo_button, _logo_status, _clear_logo = self._actions_editors[index]
         path, _ = QFileDialog.getOpenFileName(self, "Choose application or file", value_edit.text())
         if path:
             value_edit.setText(path)
             self.save_action_value(index)
+
+    def upload_action_logo(self, index: int) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Choose OLED logo image", "",
+            "Images (*.png *.jpg *.jpeg *.bmp *.gif)",
+        )
+        if not path:
+            return
+        try:
+            bitmap = image_to_oled_bitmap(path)
+        except Exception as exc:
+            QMessageBox.warning(self, "Could not convert image", f"The image could not be converted for the OLED:\\n{exc}")
+            return
+        action = self._current_profile()["actions"][index]
+        action["logo_bitmap"] = base64.b64encode(bitmap).decode("ascii")
+        action["logo_name"] = Path(path).name
+        _combo, _value, _browse, _logo_button, logo_status, clear_logo = self._actions_editors[index]
+        logo_status.setText(Path(path).name)
+        logo_status.setToolTip(f"{Path(path).name} · converted to 128×64, 1-bit monochrome")
+        clear_logo.setVisible(True)
+        save_config(self.config)
+        self.set_status_message(f"OLED logo saved for Button {(index % 8) + 1} · {'Shift' if index >= 8 else 'Normal'} layer")
+
+    def clear_action_logo(self, index: int) -> None:
+        action = self._current_profile()["actions"][index]
+        action["logo_bitmap"] = ""
+        action["logo_name"] = ""
+        _combo, _value, _browse, _logo_button, logo_status, clear_logo = self._actions_editors[index]
+        logo_status.setText("No OLED logo")
+        logo_status.setToolTip("No image assigned")
+        clear_logo.setVisible(False)
+        save_config(self.config)
 
     def save_chrome_path(self) -> None:
         self.config["chrome_path"] = self.chrome_edit.text().strip()
@@ -685,9 +750,20 @@ class MainWindow(QMainWindow):
         index = (button_number - 1) + (8 if layer else 0)
         action = self._current_profile()["actions"][index]
         if action["type"] == "none" or not action["value"]:
+            self.transport.send_line("LOGO_HIDE|1")
             self.set_status_message(f"Button {button_number} · {'Shift' if layer else 'Normal'} layer is not assigned")
             return
-        execute_action(action, self.chrome_edit.text().strip(), self.show_action_error)
+        succeeded = execute_action(action, self.chrome_edit.text().strip(), self.show_action_error)
+        if succeeded and action.get("logo_bitmap") and action["type"] in {"open", "url"}:
+            try:
+                bitmap = base64.b64decode(action["logo_bitmap"], validate=True)
+                for frame in logo_transfer_frames(bitmap):
+                    self.transport.send_line(frame)
+            except Exception as exc:
+                self.transport.send_line("LOGO_HIDE|1")
+                self.set_status_message(f"OLED logo could not be sent: {exc}")
+        else:
+            self.transport.send_line("LOGO_HIDE|1")
 
     def show_action_error(self, message: str) -> None:
         QMessageBox.warning(self, "RS-Deck action failed", message)
