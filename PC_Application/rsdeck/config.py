@@ -13,7 +13,7 @@ CONFIG_PATH = CONFIG_DIR / "config.json"
 
 
 def _empty_actions() -> list[dict[str, str]]:
-    return [{"type": "none", "value": ""} for _ in range(16)]
+    return [{"type": "none", "value": "", "logo_bitmap": "", "logo_name": ""} for _ in range(16)]
 
 
 def default_config() -> dict[str, Any]:
@@ -37,11 +37,21 @@ def default_config() -> dict[str, Any]:
 
 def _normalize_action(action: Any) -> dict[str, str]:
     if not isinstance(action, dict):
-        return {"type": "none", "value": ""}
+        return {"type": "none", "value": "", "logo_bitmap": "", "logo_name": ""}
     action_type = str(action.get("type", "none"))
     if action_type not in {"none", "open", "url", "hotkey", "text"}:
         action_type = "none"
-    return {"type": action_type, "value": str(action.get("value", ""))}
+    logo_bitmap = str(action.get("logo_bitmap", ""))
+    # A 1024-byte monochrome bitmap uses 1368 base64 characters.
+    if len(logo_bitmap) > 1500:
+        logo_bitmap = ""
+    logo_name = str(action.get("logo_name", ""))[:180]
+    return {
+        "type": action_type,
+        "value": str(action.get("value", "")),
+        "logo_bitmap": logo_bitmap,
+        "logo_name": logo_name,
+    }
 
 
 def normalize_config(data: Any) -> dict[str, Any]:
