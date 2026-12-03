@@ -23,8 +23,9 @@ need a different transport and cannot use the supplied Classic SPP firmware as-i
 | SDA | GPIO 21 |
 | SCL | GPIO 22 |
 
-The firmware checks I2C address `0x3C`. If your display uses a different address,
-change `OLED_ADDRESS` near the top of `RS_Deck.ino` only after verifying it.
+The supplied firmware image is configured for the display address used by this
+build (normally `0x3C`). The Arduino source sketch is not included in the current
+repository snapshot, so this setting cannot be changed from the repository as-is.
 
 ### Buttons
 
