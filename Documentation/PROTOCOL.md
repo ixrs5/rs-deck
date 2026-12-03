@@ -14,7 +14,7 @@ All commands use protocol version 1. Fields are separated by |.
 | `PING|1` | Heartbeat request. |
 | `TIME|<unix_seconds>` | Synchronize the ESP32 clock from the PC. |
 | `PROFILE|<url_encoded_name>` | Set the OLED profile label. |
-| `LOGO_BEGIN|1|<duration_ms>|<chunk_count>` | Begin transfer of a 128×64 monochrome logo. |
+| `LOGO_BEGIN|1|<duration_ms>|<chunk_count>` | Begin transfer of a 128×64 monochrome logo. The current firmware uses a fixed one-second hold; the duration field is reserved for future configurability. |
 | `LOGO_DATA|1|<chunk_index>|<hex_bytes>` | Send an ordered bitmap chunk (up to 48 bytes / 96 hex characters). |
 | `LOGO_END|1` | Finish transfer and start the logo overlay animation. |
 | `LOGO_HIDE|1` | Cancel the logo overlay and return to the home screen. |
