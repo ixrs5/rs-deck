@@ -66,28 +66,35 @@ Before connecting the ESP32:
 
 ## 3. Install ESP32 firmware
 
-The current repository release contains the prebuilt firmware image
-`ESP32_Firmware/RS_Deck.bin`. It does **not** currently contain the Arduino
-`.ino` source sketch, so you cannot compile or modify the firmware from this
-repository snapshot.
+The latest source sketch is
+`ESP32_Firmware/RS_Deck/RS_Deck.ino`. Open this exact file in Arduino IDE.
+Keep only one copy of the RS-Deck sketch open in the same Arduino sketch
+folder; duplicate `.ino` files in one sketch folder cause redefinition errors.
 
-1. Connect the ESP32 to the PC with a USB data cable.
-2. Open Espressif Flash Download Tool (or another compatible ESP32 flashing
-   utility).
-3. Select the correct ESP32 target and the USB-connected COM port.
-4. Load `ESP32_Firmware/RS_Deck.bin` and use the flash address and settings
-   specified for this exact image/build. Do not guess the address.
-5. Start flashing and wait for the tool to report success.
-6. Power-cycle the board and check the OLED.
+1. Install Arduino IDE 2.x.
+2. In Boards Manager, install Espressif's ESP32 board package. Select a stable
+   version that supports Bluetooth Classic SPP on the original ESP32.
+3. In Library Manager, install `Adafruit GFX Library` and
+   `Adafruit SSD1306` (plus dependencies requested by Library Manager).
+4. Open `ESP32_Firmware/RS_Deck/RS_Deck.ino`.
+5. Select **Tools → Board → esp32 → ESP32 Dev Module**.
+6. Select the USB-connected ESP32 COM port and click Upload.
+7. Open Serial Monitor at 115200 baud if you need diagnostic messages.
 
-**Important:** A standalone application binary requires the matching
-bootloader and partition table to already be present. If the board has been
-fully erased or is blank, do not flash this file by guessing an address; obtain
-the complete image and its matching flash layout first.
+The sketch preserves the existing GPIO wiring. It includes the approximately
+1.65-second `RS` boot fade, the 12-hour clock with a bold time, lowercase date
+such as `23 nov 2026`, profile and connection status, Shift state, and the
+per-action OLED logo transfer/slide animation.
 
-To compile firmware or add firmware features (including custom OLED logo
-transfer and logo animations), the matching `.ino` source and its library/build
-configuration must first be added to the repository.
+**Firmware binary note:** `ESP32_Firmware/RS_Deck.bin` is an older prebuilt
+binary already in the repository. It has not been rebuilt from this latest
+source in this environment. Use the Arduino sketch above for the latest
+features; do not assume the old binary contains the logo animation or idle
+dimming changes.
+
+The OLED dims after 30 seconds without a physical button press and returns to
+normal contrast on the next press. This does not put the ESP32 or Bluetooth
+radio to sleep, so button scanning and the SPP connection remain active.
 
 ## 4. Pair RS-Deck with Windows
 
@@ -116,13 +123,12 @@ Requirements: Windows 10/11 and Python 3.11 or newer.
 1. Install Python from the official Python website. During setup, enable
    **Add Python to PATH**.
 2. Open the `PC_Application` folder.
-3. Double-click `run_rs_deck.bat` to start with visible setup messages, or
-   double-click `Open_RS-Deck_Hidden.vbs` to launch without a persistent
-   Command Prompt window. Both files must remain in the `PC_Application`
-   folder beside `run_rs_deck.bat`.
+3. Double-click `run_rs_deck.bat` for visible setup messages, or
+   `Open_RS-Deck_Hidden.vbs` for a launch without a persistent Command Prompt
+   window. Keep both launchers beside `run_rs_deck.bat` in `PC_Application`.
 4. The launcher installs packages listed in `requirements.txt` if needed and
-   starts the desktop app. If the hidden launcher does not start correctly,
-   run the batch launcher to view diagnostic messages.
+   starts the desktop app. If the hidden launcher fails, run the batch launcher
+   to see diagnostic messages.
 5. In the Bluetooth Serial Link selector, choose the outgoing COM port noted
    above. You can also leave Auto-detect selected if Windows labels the port as
    Bluetooth.
@@ -156,6 +162,20 @@ For each action card, choose one of:
   `CTRL+ALT+F1`, or `F5`.
 - **Type text** — Enter text to type into the currently focused application.
   Unicode is sent through Windows keyboard input and the clipboard is not replaced.
+
+### Optional OLED logo per app or URL
+
+1. In an action card configured as **Open app / file** or **Open URL in Chrome**,
+   choose **Upload OLED logo**.
+2. Select a PNG, JPG/JPEG, BMP or GIF image. The app converts it to a centered
+   128×64, one-bit monochrome bitmap automatically.
+3. The image is saved with that action in the RS-Deck settings file. It is
+   transferred to the ESP32 after the action launches successfully.
+4. The OLED home screen slides away, the logo slides in, stays for one second,
+   then the home screen slides back.
+
+The logo feature uses the existing OLED and Bluetooth connection; no wiring
+changes are needed. Use a high-contrast logo with simple shapes for best results.
 
 Changes save automatically to `%APPDATA%\RS-Deck\config.json`. Use Export backup
 and Restore backup at the bottom to move your profiles to another Windows account
